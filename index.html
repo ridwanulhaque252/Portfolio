@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ridwanul Haque — Cybersecurity Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  /* ── Reset & Base ─────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:       #080c10;
+    --surface:  #0d1117;
+    --panel:    #111820;
+    --border:   #1e2d3d;
+    --green:    #00ff9d;
+    --cyan:     #00d4ff;
+    --amber:    #ffb703;
+    --red:      #ff4d6d;
+    --text:     #c9d1d9;
+    --muted:    #586069;
+    --white:    #f0f6fc;
+    --mono:     'Share Tech Mono', monospace;
+    --display:  'Syne', sans-serif;
+    --body:     'DM Sans', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--green); color: #000; }
+
+  /* ── Scrollbar ─────────────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--green); border-radius: 2px; }
+
+  /* ── Canvas background ─────────────────────────────────────── */
+  #matrix-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    opacity: 0.03; z-index: 0; pointer-events: none;
+  }
+
+  /* ── Layout ────────────────────────────────────────────────── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+  section { padding: 100px 0; }
+
+  /* ── Navigation ────────────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1rem 2rem;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(8,12,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  .nav-logo {
+    font-family: var(--mono);
+    color: var(--green);
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+  }
+  .nav-logo span { color: var(--muted); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--green); }
+  .nav-cta {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--green);
+    border: 1px solid var(--green);
+    padding: 0.4rem 1rem;
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+  }
+  .nav-cta:hover { background: var(--green); color: #000; }
+
+  /* ── HERO ───────────────────────────────────────────────────── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding-top: 80px;
+    position: relative;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--green);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--green);
+  }
+  .hero-name {
+    font-family: var(--display);
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+  .hero-name .accent { color: var(--green); }
+  .hero-title {
+    font-family: var(--mono);
+    font-size: 1rem;
+    color: var(--cyan);
+    margin-bottom: 1.5rem;
+  }
+  .cursor {
+    display: inline-block;
+    width: 10px; height: 1.1em;
+    background: var(--cyan);
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+    margin-left: 2px;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .hero-desc {
+    font-size: 1rem;
+    color: var(--text);
+    max-width: 480px;
+    margin-bottom: 2.5rem;
+    line-height: 1.8;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    padding: 0.85rem 2rem;
+    background: var(--green);
+    color: #000;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-primary:hover { background: #00cc80; transform: translateY(-2px); }
+  .btn-secondary {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    padding: 0.85rem 2rem;
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    transition: all 0.2s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-2px); }
+
+  /* ── Terminal card (hero right) ─────────────────────────────── */
+  .terminal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(0,255,157,0.06), 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .terminal-bar {
+    background: var(--panel);
+    padding: 0.6rem 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f56; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #27c93f; }
+  .terminal-title { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); margin-left: auto; margin-right: auto; }
+  .terminal-body { padding: 1.5rem; font-family: var(--mono); font-size: 0.82rem; line-height: 2; }
+  .t-line { display: flex; gap: 0.5rem; }
+  .t-prompt { color: var(--green); }
+  .t-cmd { color: var(--white); }
+  .t-out { color: var(--muted); padding-left: 1rem; }
+  .t-key { color: var(--cyan); }
+  .t-val { color: var(--amber); }
+  .t-sec { color: var(--green); }
+  .t-blank { height: 0.5rem; }
+
+  /* ── Section headings ───────────────────────────────────────── */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--green);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: var(--display);
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+  .section-line {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, var(--green), transparent);
+    margin-bottom: 3.5rem;
+  }
+
+  /* ── ABOUT ──────────────────────────────────────────────────── */
+  #about { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 5rem; align-items: start; }
+  .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2.5rem; }
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--green);
+  }
+  .stat-num {
+    font-family: var(--display);
+    font-size: 2rem; font-weight: 800;
+    color: var(--green);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.05em; }
+  .about-text p { color: var(--text); margin-bottom: 1.2rem; font-size: 0.97rem; }
+  .about-text p strong { color: var(--white); }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+  .tag:hover { border-color: var(--green); color: var(--green); }
+
+  /* ── SKILLS ─────────────────────────────────────────────────── */
+  .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .skill-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.75rem;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .skill-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, var(--green), transparent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .skill-card:hover { border-color: var(--green); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,255,157,0.08); }
+  .skill-card:hover::after { transform: scaleX(1); }
+  .skill-icon { font-size: 1.6rem; margin-bottom: 1rem; }
+  .skill-name {
+    font-family: var(--display);
+    font-size: 0.95rem; font-weight: 700;
+    color: var(--white);
+    margin-bottom: 1rem;
+  }
+  .skill-items { list-style: none; }
+  .skill-items li {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--muted);
+    padding: 0.25rem 0;
+    border-bottom: 1px solid rgba(30,45,61,0.5);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .skill-items li:last-child { border-bottom: none; }
+  .skill-level {
+    display: flex; gap: 3px;
+  }
+  .pip {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+  .pip.on { background: var(--green); }
+  .pip.mid { background: var(--cyan); }
+
+  /* ── CERTIFICATIONS ─────────────────────────────────────────── */
+  #certifications { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .cert-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .cert-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 1.1rem 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+    transition: all 0.2s;
+  }
+  .cert-card:hover { border-color: rgba(0,212,255,0.4); transform: translateX(4px); }
+  .cert-badge {
+    width: 38px; height: 38px; flex-shrink: 0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .badge-google { background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.3); color: var(--cyan); }
+  .badge-cisco  { background: rgba(0,255,157,0.1); border: 1px solid rgba(0,255,157,0.3); color: var(--green); }
+  .badge-ec     { background: rgba(255,77,109,0.1); border: 1px solid rgba(255,77,109,0.3); color: var(--red); }
+  .badge-other  { background: rgba(255,183,3,0.1);  border: 1px solid rgba(255,183,3,0.3);  color: var(--amber); }
+  .cert-info { flex: 1; }
+  .cert-name { font-size: 0.85rem; color: var(--white); font-weight: 500; line-height: 1.3; }
+  .cert-issuer { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); margin-top: 0.2rem; letter-spacing: 0.05em; }
+
+  /* ── PROJECTS ───────────────────────────────────────────────── */
+  .projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    display: flex; flex-direction: column;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .project-card:hover { border-color: rgba(0,255,157,0.3); transform: translateY(-4px); box-shadow: 0 16px 50px rgba(0,0,0,0.4); }
+  .project-card:hover::before { transform: scaleX(1); }
+  .project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+  .ptag {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    padding: 0.2rem 0.6rem;
+    background: rgba(0,255,157,0.08);
+    border: 1px solid rgba(0,255,157,0.2);
+    color: var(--green);
+    letter-spacing: 0.05em;
+  }
+  .ptag.blue {
+    background: rgba(0,212,255,0.08);
+    border-color: rgba(0,212,255,0.2);
+    color: var(--cyan);
+  }
+  .ptag.amber {
+    background: rgba(255,183,3,0.08);
+    border-color: rgba(255,183,3,0.2);
+    color: var(--amber);
+  }
+  .project-title {
+    font-family: var(--display);
+    font-size: 1.15rem; font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+  .project-desc { font-size: 0.88rem; color: var(--text); line-height: 1.7; flex: 1; }
+  .project-footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .project-stack { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+  .project-link {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--green);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: opacity 0.2s;
+  }
+  .project-link:hover { opacity: 0.7; }
+
+  /* ── CTF / Problem Solving ──────────────────────────────────── */
+  #ctf { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .ctf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  .ctf-event {
+    display: flex; gap: 1.25rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .ctf-event:last-child { border-bottom: none; }
+  .ctf-icon {
+    width: 36px; height: 36px; flex-shrink: 0;
+    background: rgba(0,255,157,0.08);
+    border: 1px solid rgba(0,255,157,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+  }
+  .ctf-name { font-size: 0.88rem; color: var(--white); font-weight: 500; }
+  .ctf-meta { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); margin-top: 0.2rem; }
+  .platform-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    display: flex; gap: 1rem; align-items: center;
+    margin-bottom: 1rem;
+    transition: all 0.2s;
+  }
+  .platform-card:hover { border-color: var(--green); }
+  .platform-icon { font-size: 1.5rem; }
+  .platform-name { font-family: var(--display); font-size: 0.95rem; font-weight: 700; color: var(--white); }
+  .platform-detail { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* ── CONTACT ────────────────────────────────────────────────── */
+  #contact { text-align: center; }
+  .contact-inner { max-width: 600px; margin: 0 auto; }
+  .contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 3rem; }
+  .contact-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.75rem 1rem;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: block;
+  }
+  .contact-card:hover { border-color: var(--green); transform: translateY(-4px); }
+  .contact-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+  .contact-label { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); letter-spacing: 0.1em; display: block; }
+  .contact-value { font-size: 0.82rem; color: var(--white); margin-top: 0.25rem; word-break: break-all; }
+
+  /* ── Footer ─────────────────────────────────────────────────── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  footer span { color: var(--green); }
+
+  /* ── Animations ─────────────────────────────────────────────── */
+  .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── Mobile ─────────────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .hero-grid, .about-grid, .ctf-grid { grid-template-columns: 1fr; }
+    .skills-grid { grid-template-columns: 1fr; }
+    .cert-grid, .projects-grid, .contact-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .terminal { margin-top: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+
+<!-- ── NAV ─────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-logo"><span>//</span> ridwanul.sec</div>
+  <ul class="nav-links">
+    <li><a href="#about">about</a></li>
+    <li><a href="#skills">skills</a></li>
+    <li><a href="#certifications">certs</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#ctf">ctf</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+  <a href="mailto:ridwanulhaque252@gmail.com" class="nav-cta">hire me</a>
+</nav>
+
+<!-- ── HERO ─────────────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-left fade-in">
+        <div class="hero-tag">Cybersecurity Professional</div>
+        <h1 class="hero-name">Ridwanul<br/><span class="accent">Haque</span></h1>
+        <p class="hero-title">$ <span id="typed-title"></span><span class="cursor"></span></p>
+        <p class="hero-desc">
+          ICT professional pursuing an MIT in Cybersecurity &amp; Networking at Murdoch University. 
+          Specialising in threat detection, network defence, penetration testing, and security operations — 
+          backed by industry certifications and hands-on lab experience.
+        </p>
+        <div class="hero-btns">
+          <a href="#projects" class="btn-primary">View My Work</a>
+          <a href="#contact" class="btn-secondary">Get In Touch</a>
+        </div>
+      </div>
+      <div class="hero-right fade-in" style="animation-delay:0.2s">
+        <div class="terminal">
+          <div class="terminal-bar">
+            <div class="dot dot-r"></div>
+            <div class="dot dot-y"></div>
+            <div class="dot dot-g"></div>
+            <div class="terminal-title">whoami.sh</div>
+          </div>
+          <div class="terminal-body">
+            <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">whoami</span></div>
+            <div class="t-out"><span class="t-sec">ridwanul_haque</span></div>
+            <div class="t-blank"></div>
+            <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">cat profile.json</span></div>
+            <div class="t-out">{</div>
+            <div class="t-out">&nbsp;&nbsp;<span class="t-key">"role"</span>: <span class="t-val">"Cybersecurity Specialist"</span>,</div>
+            <div class="t-out">&nbsp;&nbsp;<span class="t-key">"location"</span>: <span class="t-val">"Australia 🇦🇺"</span>,</div>
+            <div class="t-out">&nbsp;&nbsp;<span class="t-key">"degree"</span>: <span class="t-val">"MIT - Cybersecurity"</span>,</div>
+            <div class="t-out">&nbsp;&nbsp;<span class="t-key">"certs"</span>: <span class="t-val">13</span>,</div>
+            <div class="t-out">&nbsp;&nbsp;<span class="t-key">"focus"</span>: [</div>
+            <div class="t-out">&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-val">"Network Security"</span>,</div>
+            <div class="t-out">&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-val">"Threat Hunting"</span>,</div>
+            <div class="t-out">&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-val">"Penetration Testing"</span></div>
+            <div class="t-out">&nbsp;&nbsp;],</div>
+            <div class="t-out">&nbsp;&nbsp;<span class="t-key">"status"</span>: <span class="t-sec">"open_to_work"</span></div>
+            <div class="t-out">}</div>
+            <div class="t-blank"></div>
+            <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd" id="scan-text">nmap -sV target.sec<span style="animation:blink 1s step-end infinite">_</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ABOUT ─────────────────────────────────────────────────────── -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="fade-in">
+        <p class="section-label">// 01. about</p>
+        <h2 class="section-title">Who I Am</h2>
+        <div class="section-line"></div>
+        <div class="about-stats">
+          <div class="stat-card">
+            <div class="stat-num">13+</div>
+            <div class="stat-label">Certifications</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">4+</div>
+            <div class="stat-label">Technical Projects</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">MIT</div>
+            <div class="stat-label">Cybersecurity & Networking</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">3</div>
+            <div class="stat-label">Languages</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-text fade-in" style="animation-delay:0.2s">
+        <p>I'm a <strong>dedicated cybersecurity professional</strong> with a Bachelor of Science in Computer Science &amp; Engineering and currently completing a <strong>Master of Information Technology (Cybersecurity &amp; Networking)</strong> at Murdoch University, Australia.</p>
+        <p>My expertise spans <strong>Linux system administration, network security, penetration testing, SIEM operations, and security automation with Python</strong>. I've completed structured red team and blue team lab exercises through EC-Council, alongside an extensive suite of Google and CISCO certifications.</p>
+        <p>I bring a disciplined, analytical mindset honed through competitive programming and hands-on security lab work. I thrive in environments where <strong>precision, continuous learning, and creative problem-solving</strong> are valued — whether that's a SOC, a pentesting team, or an infrastructure security role. Complexity doesn't slow me down; if anything, I do some of my best work when the situation calls for thinking on my feet and finding the right path forward under pressure.</p>
+        <div class="tag-list">
+          <span class="tag">Linux</span>
+          <span class="tag">Python</span>
+          <span class="tag">Wireshark</span>
+          <span class="tag">Nmap</span>
+          <span class="tag">SIEM</span>
+          <span class="tag">CISCO</span>
+          <span class="tag">Threat Hunting</span>
+          <span class="tag">OSINT</span>
+          <span class="tag">Networking</span>
+          <span class="tag">Bash</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SKILLS ─────────────────────────────────────────────────────── -->
+<section id="skills">
+  <div class="container">
+    <p class="section-label fade-in">// 02. skills</p>
+    <h2 class="section-title fade-in">Technical Arsenal</h2>
+    <div class="section-line"></div>
+    <div class="skills-grid">
+
+      <div class="skill-card fade-in">
+        <div class="skill-icon">🛡️</div>
+        <div class="skill-name">Security Operations</div>
+        <ul class="skill-items">
+          <li>SIEM Tools <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+          <li>Threat Detection <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+          <li>Incident Response <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></li>
+          <li>Log Analysis <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+          <li>Vulnerability Assessment <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></li>
+        </ul>
+      </div>
+
+      <div class="skill-card fade-in" style="animation-delay:0.1s">
+        <div class="skill-icon">🌐</div>
+        <div class="skill-name">Network Security</div>
+        <ul class="skill-items">
+          <li>Wireshark <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div></div></li>
+          <li>TCP/IP &amp; DNS <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+          <li>CISCO Packet Tracer <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+          <li>Firewalls &amp; VLANs <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></li>
+          <li>Network Monitoring <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+        </ul>
+      </div>
+
+      <div class="skill-card fade-in" style="animation-delay:0.2s">
+        <div class="skill-icon">⚔️</div>
+        <div class="skill-name">Penetration Testing</div>
+        <ul class="skill-items">
+          <li>Nmap <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+          <li>Reconnaissance <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div></div></li>
+          <li>SpiderFoot / OSINT <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+          <li>Enumeration <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+          <li>Red Team Concepts <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></li>
+        </ul>
+      </div>
+
+      <div class="skill-card fade-in" style="animation-delay:0.3s">
+        <div class="skill-icon">💻</div>
+        <div class="skill-name">Systems & Scripting</div>
+        <ul class="skill-items">
+          <li>Linux Administration <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div></div></li>
+          <li>Python <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+          <li>Bash Scripting <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+          <li>PowerShell <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></li>
+          <li>C / C++ <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+        </ul>
+      </div>
+
+      <div class="skill-card fade-in" style="animation-delay:0.4s">
+        <div class="skill-icon">🔍</div>
+        <div class="skill-name">OSINT & Intelligence</div>
+        <ul class="skill-items">
+          <li>OSINT Framework <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+          <li>Maltego <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+          <li>SpiderFoot <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+          <li>Threat Intelligence <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></li>
+          <li>Recon Methodology <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></li>
+        </ul>
+      </div>
+
+      <div class="skill-card fade-in" style="animation-delay:0.5s">
+        <div class="skill-icon">☁️</div>
+        <div class="skill-name">Infrastructure & Dev</div>
+        <ul class="skill-items">
+          <li>GitHub &amp; Version Control <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div></div></li>
+          <li>Web Security (HelmetJS) <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></li>
+          <li>REST APIs <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></li>
+          <li>SQL &amp; Databases <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></li>
+          <li>DevOps Concepts <div class="skill-level"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── CERTIFICATIONS ─────────────────────────────────────────────── -->
+<section id="certifications">
+  <div class="container">
+    <p class="section-label fade-in">// 03. certifications</p>
+    <h2 class="section-title fade-in">Industry Credentials</h2>
+    <div class="section-line"></div>
+    <div class="cert-grid">
+      <div class="cert-card fade-in"><div class="cert-badge badge-google">G</div><div class="cert-info"><div class="cert-name">Foundations of Cybersecurity</div><div class="cert-issuer">Google — Coursera</div></div></div>
+      <div class="cert-card fade-in"><div class="cert-badge badge-google">G</div><div class="cert-info"><div class="cert-name">Connect &amp; Protect: Networks &amp; Network Security</div><div class="cert-issuer">Google — Coursera</div></div></div>
+      <div class="cert-card fade-in"><div class="cert-badge badge-google">G</div><div class="cert-info"><div class="cert-name">Tools of the Trade: Linux and SQL</div><div class="cert-issuer">Google — Coursera</div></div></div>
+      <div class="cert-card fade-in"><div class="cert-badge badge-google">G</div><div class="cert-info"><div class="cert-name">Assets, Threats &amp; Vulnerabilities</div><div class="cert-issuer">Google — Coursera</div></div></div>
+      <div class="cert-card fade-in"><div class="cert-badge badge-google">G</div><div class="cert-info"><div class="cert-name">Security Risk Management</div><div class="cert-issuer">Google — Coursera</div></div></div>
+      <div class="cert-card fade-in"><div class="cert-badge badge-google">G</div><div class="cert-info"><div class="cert-name">Security Detection &amp; Response</div><div class="cert-issuer">Google — Coursera</div></div></div>
+      <div class="cert-card fade-in"><div class="cert-badge badge-google">G</div><div class="cert-info"><div class="cert-name">Automate Cybersecurity Tasks with Python</div><div class="cert-issuer">Google — Coursera</div></div></div>
+      <div class="cert-card fade-in"><div class="cert-badge badge-other">i</div><div class="cert-info"><div class="cert-name">Cyber Threat Hunting</div><div class="cert-issuer">InfoSec — Coursera</div></div></div>
+      <div class="cert-card fade-in"><div class="cert-badge badge-other">U</div><div class="cert-info"><div class="cert-name">Python Specialization</div><div class="cert-issuer">University of Michigan — Coursera</div></div></div>
+      <div class="cert-card fade-in"><div class="cert-badge badge-cisco">C</div><div class="cert-info"><div class="cert-name">Switching, Routing &amp; Wireless Essentials (SRWE)</div><div class="cert-issuer">CISCO Networking Academy</div></div></div>
+      <div class="cert-card fade-in"><div class="cert-badge badge-ec">EC</div><div class="cert-info"><div class="cert-name">Red Team Lab Practices</div><div class="cert-issuer">EC-Council</div></div></div>
+      <div class="cert-card fade-in"><div class="cert-badge badge-ec">EC</div><div class="cert-info"><div class="cert-name">Cyber Blue Team Defense Lab Practice</div><div class="cert-issuer">EC-Council</div></div></div>
+      <div class="cert-card fade-in"><div class="cert-badge badge-other">FC</div><div class="cert-info"><div class="cert-name">Information Security with HelmetJS</div><div class="cert-issuer">freeCodeCamp</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROJECTS ───────────────────────────────────────────────────── -->
+<section id="projects">
+  <div class="container">
+    <p class="section-label fade-in">// 04. projects</p>
+    <h2 class="section-title fade-in">Featured Work</h2>
+    <div class="section-line"></div>
+    <div class="projects-grid">
+
+      <div class="project-card fade-in">
+        <div class="project-tags"><span class="ptag">Network Security</span><span class="ptag blue">Analysis</span></div>
+        <div class="project-title">Network Packet Analysis &amp; Threat Detection Lab</div>
+        <div class="project-desc">Conducted structured network traffic analysis using Wireshark in simulated enterprise environments. Identified anomalous traffic patterns, captured suspicious packet sequences, and documented findings in structured incident reports aligned with SOC analyst workflows. Applied CISCO Packet Tracer for network topology design and testing.</div>
+        <div class="project-footer">
+          <div class="project-stack">Wireshark · Nmap · CISCO · Linux</div>
+          <span class="project-link">EC-Council Lab ↗</span>
+        </div>
+      </div>
+
+      <div class="project-card fade-in" style="animation-delay:0.1s">
+        <div class="project-tags"><span class="ptag">Pentesting</span><span class="ptag blue">OSINT</span><span class="ptag amber">Red Team</span></div>
+        <div class="project-title">Reconnaissance &amp; Enumeration Framework Practice</div>
+        <div class="project-desc">Completed structured Red Team Lab exercises covering full-cycle reconnaissance: passive intelligence gathering with SpiderFoot and OSINT Framework, active enumeration with Nmap, and service fingerprinting. Produced professional threat reports documenting attack surface, findings, and recommended mitigations.</div>
+        <div class="project-footer">
+          <div class="project-stack">Nmap · SpiderFoot · OSINT · Python</div>
+          <span class="project-link">EC-Council Lab ↗</span>
+        </div>
+      </div>
+
+      <div class="project-card fade-in" style="animation-delay:0.2s">
+        <div class="project-tags"><span class="ptag">Blue Team</span><span class="ptag blue">SIEM</span></div>
+        <div class="project-title">Blue Team Defense &amp; SIEM Operations</div>
+        <div class="project-desc">Participated in structured defensive security lab exercises covering SIEM tooling, log correlation, alert triage, and incident response playbooks. Practised detecting attack patterns including brute-force, lateral movement, and privilege escalation using real-world log datasets in a controlled environment.</div>
+        <div class="project-footer">
+          <div class="project-stack">SIEM · Log Analysis · Python · Linux</div>
+          <span class="project-link">EC-Council Lab ↗</span>
+        </div>
+      </div>
+
+      <div class="project-card fade-in" style="animation-delay:0.3s">
+        <div class="project-tags"><span class="ptag">Blockchain</span><span class="ptag blue">Research</span><span class="ptag amber">Academia</span></div>
+        <div class="project-title">Blockchain Adoption, Future Internet &amp; Awareness</div>
+        <div class="project-desc">Authored and successfully defended a research paper on blockchain's role in future internet infrastructure, trust models, and security awareness. Explored decentralised identity, smart contract security, and implications for cybersecurity architecture — demonstrating strong technical research and communication skills.</div>
+        <div class="project-footer">
+          <div class="project-stack">Research · Security Architecture · Academic Writing</div>
+          <span class="project-link">Thesis ↗</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── CTF ────────────────────────────────────────────────────────── -->
+<section id="ctf">
+  <div class="container">
+    <p class="section-label fade-in">// 05. competitive</p>
+    <h2 class="section-title fade-in">CTF &amp; Problem Solving</h2>
+    <div class="section-line"></div>
+    <div class="ctf-grid">
+      <div class="fade-in">
+        <h3 style="font-family:var(--display);font-size:1rem;color:var(--muted);font-weight:600;margin-bottom:1rem;letter-spacing:0.05em;text-transform:uppercase;">Competitive Events</h3>
+        <div class="ctf-event">
+          <div class="ctf-icon">🏆</div>
+          <div><div class="ctf-name">ICPC Asia Dhaka Regional — Team Leader</div><div class="ctf-meta">International Collegiate Programming Contest · 2019</div></div>
+        </div>
+        <div class="ctf-event">
+          <div class="ctf-icon">🎯</div>
+          <div><div class="ctf-name">DIU Intra University Programming Contest</div><div class="ctf-meta">Daffodil International University · 2019</div></div>
+        </div>
+        <div class="ctf-event">
+          <div class="ctf-icon">⚡</div>
+          <div><div class="ctf-name">DIU Takeoff Programming Contest</div><div class="ctf-meta">Daffodil International University · Spring 2019</div></div>
+        </div>
+        <div class="ctf-event">
+          <div class="ctf-icon">🔓</div>
+          <div><div class="ctf-name">DIU Unlock The Algorithm Contest</div><div class="ctf-meta">Daffodil International University · Spring 2023</div></div>
+        </div>
+        <div class="ctf-event">
+          <div class="ctf-icon">🧩</div>
+          <div><div class="ctf-name">ACM LAB — Problem Solver</div><div class="ctf-meta">Computer Programming Club · DIU</div></div>
+        </div>
+      </div>
+      <div class="fade-in" style="animation-delay:0.2s">
+        <h3 style="font-family:var(--display);font-size:1rem;color:var(--muted);font-weight:600;margin-bottom:1rem;letter-spacing:0.05em;text-transform:uppercase;">Online Platforms</h3>
+        <div class="platform-card">
+          <div class="platform-icon">🟢</div>
+          <div>
+            <div class="platform-name">Beecrowd</div>
+            <div class="platform-detail">Language: C &nbsp;·&nbsp; Algorithm &amp; data structure challenges</div>
+          </div>
+        </div>
+        <div class="platform-card">
+          <div class="platform-icon">⭐</div>
+          <div>
+            <div class="platform-name">HackerRank</div>
+            <div class="platform-detail">Languages: C++, Python &nbsp;·&nbsp; Problem solving &amp; security challenges</div>
+          </div>
+        </div>
+        <div style="margin-top:1.5rem;padding:1.25rem;background:rgba(0,255,157,0.04);border:1px solid rgba(0,255,157,0.15);">
+          <p style="font-family:var(--mono);font-size:0.78rem;color:var(--muted);line-height:1.8;">
+            <span style="color:var(--green)">// note:</span> Competitive programming sharpens the logical rigour and analytical precision essential for security research, exploit development, and CTF challenges.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ────────────────────────────────────────────────────── -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-inner fade-in">
+      <p class="section-label" style="text-align:center">// 06. contact</p>
+      <h2 class="section-title">Let's Connect</h2>
+      <div class="section-line" style="margin:0 auto 2rem;"></div>
+      <p style="color:var(--text);font-size:0.97rem;max-width:500px;margin:0 auto;">
+        Open to cybersecurity opportunities — SOC analyst, network security, pentesting, security operations, or IT infrastructure roles. Available for immediate start.
+      </p>
+    </div>
+    <div class="contact-grid fade-in" style="max-width:700px;margin:0 auto">
+      <a href="mailto:ridwanulhaque252@gmail.com" class="contact-card">
+        <div class="contact-icon">✉️</div>
+        <span class="contact-label">Email</span>
+        <div class="contact-value">ridwanulhaque252@gmail.com</div>
+      </a>
+      <a href="https://www.linkedin.com/in/ridwanul-haque-224509296" target="_blank" class="contact-card">
+        <div class="contact-icon">💼</div>
+        <span class="contact-label">LinkedIn</span>
+        <div class="contact-value">ridwanul-haque-224509296</div>
+      </a>
+      <a href="https://github.com/ridwanulhaque252" target="_blank" class="contact-card">
+        <div class="contact-icon">🐙</div>
+        <span class="contact-label">GitHub</span>
+        <div class="contact-value">github.com/ridwanulhaque252</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────────── -->
+<footer>
+  <span>Ridwanul Haque</span> · Cybersecurity Professional
+</footer>
+
+<!-- ── Scripts ────────────────────────────────────────────────────── -->
+<script>
+// Matrix rain canvas
+const canvas = document.getElementById('matrix-canvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+const cols = Math.floor(window.innerWidth / 18);
+const drops = Array(cols).fill(1);
+const chars = '01アイウエオカキクケコ@#$%&ABCDEF';
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(8,12,16,0.05)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#00ff9d';
+  ctx.font = '13px Share Tech Mono';
+  drops.forEach((y, i) => {
+    const char = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(char, i * 18, y * 18);
+    if (y * 18 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  });
+}
+setInterval(drawMatrix, 60);
+
+// Typed title effect
+const titles = [
+  'Security Operations Analyst',
+  'Network Security Engineer',
+  'Penetration Tester',
+  'Threat Intelligence Analyst',
+  'Cybersecurity Specialist',
+];
+let ti = 0, ci = 0, deleting = false;
+const el = document.getElementById('typed-title');
+function type() {
+  const t = titles[ti];
+  if (!deleting) {
+    el.textContent = t.slice(0, ++ci);
+    if (ci === t.length) { deleting = true; setTimeout(type, 2000); return; }
+  } else {
+    el.textContent = t.slice(0, --ci);
+    if (ci === 0) { deleting = false; ti = (ti + 1) % titles.length; }
+  }
+  setTimeout(type, deleting ? 40 : 80);
+}
+type();
+
+// Fade-in on scroll
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
